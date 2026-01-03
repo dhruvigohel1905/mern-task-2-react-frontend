@@ -1,13 +1,26 @@
 import axios from 'axios';
 
+// Create a single axios instance pointing to your backend
 const API = axios.create({
-  baseURL: 'http://localhost:3000'
+  baseURL: 'http://localhost:3000/api', // backend URL + /api prefix
 });
 
-export const fetchProducts = () => API.get('/products');
+// Attach token from localStorage to every request
+API.interceptors.request.use((config) => {
+  const token = localStorage.getItem('token');
+  if (token) {
+    config.headers['x-auth-token'] = token;
+  }
+  return config;
+});
 
-export const createProduct = (product) =>
-  API.post('/products', product);
+// Product APIs
+export const fetchProducts = (page = 1, limit = 100) => API.get('/products', { params: { page, limit } });
+export const createProduct = (product) => API.post('/products', product);
+export const deleteProduct = (id) => API.delete(`/products/${id}`);
 
-export const deleteProduct = (id) =>
-  API.delete(`/products/${id}`);
+// Auth APIs
+export const registerUser = (userData) => API.post('/auth/register', userData);
+export const loginUser = (userData) => API.post('/auth/login', userData);
+
+export default API;
